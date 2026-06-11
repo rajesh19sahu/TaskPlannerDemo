@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Search, Bell, Plus, UserPlus, Filter, ChevronDown,
-  LayoutGrid, List, Sliders, RefreshCw,
+  Search, Bell, Plus, UserPlus, Sliders,
 } from 'lucide-react';
 import { useTaskContext } from '../../context/TaskContext';
-import Avatar from '../ui/Avatar';
+import ThemePicker from '../ui/ThemePicker';
 
 export default function Topbar() {
-  const { openModal, tasks, users } = useTaskContext();
+  const { openModal, tasks } = useTaskContext();
   const [searchFocused, setSearchFocused] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -26,41 +25,31 @@ export default function Topbar() {
         alignItems: 'center',
         gap: '12px',
         padding: '0 24px',
-        background: 'rgba(8,13,26,0.92)',
-        borderBottom: '1px solid rgba(99,120,180,0.1)',
+        background: 'var(--bg-surface)',
+        borderBottom: '1px solid var(--border-subtle)',
         backdropFilter: 'blur(20px)',
         zIndex: 20,
       }}
     >
       {/* Page Title */}
       <div style={{ marginRight: '4px' }}>
-        <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#f1f5f9', letterSpacing: '-0.02em' }}>
+        <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
           Sprint Board
         </h1>
-        <p style={{ margin: 0, fontSize: '0.68rem', color: '#475569' }}>
+        <p style={{ margin: 0, fontSize: '0.68rem', color: 'var(--text-muted)' }}>
           <span style={{ color: '#fbbf24', fontWeight: 600 }}>{inProgressCount}</span> in progress
         </p>
       </div>
 
       {/* Search */}
-      <div
-        style={{
-          flex: 1,
-          maxWidth: 380,
-          position: 'relative',
-          marginLeft: 8,
-        }}
-      >
+      <div style={{ flex: 1, maxWidth: 340, position: 'relative', marginLeft: 8 }}>
         <Search
           size={14}
           style={{
-            position: 'absolute',
-            left: 12,
-            top: '50%',
+            position: 'absolute', left: 12, top: '50%',
             transform: 'translateY(-50%)',
-            color: searchFocused ? '#7c3aed' : '#475569',
-            transition: 'color 0.2s',
-            pointerEvents: 'none',
+            color: searchFocused ? 'var(--accent)' : 'var(--text-muted)',
+            transition: 'color 0.2s', pointerEvents: 'none',
           }}
         />
         <input
@@ -75,141 +64,95 @@ export default function Topbar() {
             width: '100%',
             padding: '8px 12px 8px 36px',
             borderRadius: '10px',
-            border: searchFocused ? '1px solid rgba(124,58,237,0.5)' : '1px solid rgba(99,120,180,0.15)',
-            background: searchFocused ? 'rgba(124,58,237,0.05)' : 'rgba(99,120,180,0.06)',
-            color: '#f1f5f9',
+            border: searchFocused ? '1px solid var(--border-focus)' : '1px solid var(--border-subtle)',
+            background: searchFocused ? 'var(--accent-light)' : 'var(--bg-subtle)',
+            color: 'var(--text-primary)',
             fontSize: '0.82rem',
             outline: 'none',
-            boxShadow: searchFocused ? '0 0 0 3px rgba(124,58,237,0.12)' : 'none',
-            transition: 'all 0.2s',
+            boxShadow: searchFocused ? '0 0 0 3px var(--accent-light)' : 'none',
             fontFamily: 'Inter, sans-serif',
           }}
-          placeholder="Search tasks, members..."
         />
-        {search && (
-          <kbd style={{
-            position: 'absolute',
-            right: 10,
-            top: '50%',
-            transform: 'translateY(-50%)',
-            background: 'rgba(99,120,180,0.12)',
-            border: '1px solid rgba(99,120,180,0.2)',
-            borderRadius: '4px',
-            padding: '1px 6px',
-            fontSize: '0.6rem',
-            color: '#64748b',
-          }}>ESC</kbd>
-        )}
       </div>
 
-      {/* Right side controls */}
+      {/* Right Controls */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
 
-        {/* Filter button */}
+        {/* Filter */}
         <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '7px 14px',
-            borderRadius: '9px',
-            border: '1px solid rgba(99,120,180,0.18)',
-            background: 'rgba(99,120,180,0.07)',
-            color: '#94a3b8',
-            fontSize: '0.78rem',
-            fontWeight: 500,
-            cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: '6px',
+            padding: '7px 14px', borderRadius: '9px',
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-subtle)',
+            color: 'var(--text-secondary)',
+            fontSize: '0.78rem', fontWeight: 500, cursor: 'pointer',
           }}
         >
-          <Sliders size={13} />
-          Filter
+          <Sliders size={13} /> Filter
         </motion.button>
 
-        {/* Notifications */}
+        {/* Theme Picker */}
+        <ThemePicker />
+
+        {/* Notification Bell */}
         <motion.button
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}
           style={{
-            position: 'relative',
-            width: 36,
-            height: 36,
-            borderRadius: '9px',
-            border: '1px solid rgba(99,120,180,0.15)',
-            background: 'rgba(99,120,180,0.07)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#94a3b8',
-            cursor: 'pointer',
+            position: 'relative', width: 36, height: 36, borderRadius: '9px',
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-subtle)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: 'var(--text-secondary)', cursor: 'pointer',
           }}
         >
           <Bell size={16} />
-          <div
-            style={{
-              position: 'absolute',
-              top: 7,
-              right: 7,
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              background: '#ef4444',
-              border: '1.5px solid #080d1a',
-              boxShadow: '0 0 6px #ef4444',
-            }}
-          />
+          <div style={{
+            position: 'absolute', top: 7, right: 7,
+            width: 7, height: 7, borderRadius: '50%',
+            background: '#ef4444',
+            border: '1.5px solid var(--bg-base)',
+            boxShadow: '0 0 6px #ef4444',
+          }} />
         </motion.button>
 
-        {/* Add User button */}
+        {/* Add Member */}
         <motion.button
           id="open-create-user-modal"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => openModal('create_user')}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '7px',
-            padding: '8px 16px',
-            borderRadius: '10px',
-            border: '1px solid rgba(99,120,180,0.2)',
-            background: 'rgba(99,120,180,0.08)',
-            color: '#94a3b8',
-            fontSize: '0.82rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
+            display: 'flex', alignItems: 'center', gap: '7px',
+            padding: '8px 16px', borderRadius: '10px',
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-subtle)',
+            color: 'var(--text-secondary)',
+            fontSize: '0.82rem', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
           }}
         >
-          <UserPlus size={14} />
-          Add Member
+          <UserPlus size={14} /> Add Member
         </motion.button>
 
-        {/* Create Task CTA */}
+        {/* New Task CTA */}
         <motion.button
           id="open-create-task-modal"
-          whileHover={{ scale: 1.03, boxShadow: '0 6px 24px rgba(124,58,237,0.4)' }}
+          whileHover={{ scale: 1.03, boxShadow: '0 6px 24px var(--accent-glow)' }}
           whileTap={{ scale: 0.97 }}
           onClick={() => openModal('create_task')}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '7px',
-            padding: '8px 18px',
-            borderRadius: '10px',
+            display: 'flex', alignItems: 'center', gap: '7px',
+            padding: '8px 18px', borderRadius: '10px',
             border: 'none',
-            background: 'linear-gradient(135deg, #7c3aed, #5b21b6)',
+            background: 'var(--gradient-btn)',
             color: '#fff',
-            fontSize: '0.82rem',
-            fontWeight: 600,
+            fontSize: '0.82rem', fontWeight: 600,
             cursor: 'pointer',
-            boxShadow: '0 4px 16px rgba(124,58,237,0.3)',
+            boxShadow: '0 4px 16px var(--accent-glow)',
             whiteSpace: 'nowrap',
           }}
         >
-          <Plus size={15} />
-          New Task
+          <Plus size={15} /> New Task
         </motion.button>
       </div>
     </motion.header>

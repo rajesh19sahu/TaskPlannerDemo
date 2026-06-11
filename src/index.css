@@ -2,33 +2,52 @@
 
 @theme {
   --font-sans: 'Inter', sans-serif;
-
-  --color-bg-primary: #080d1a;
-  --color-bg-secondary: #0d1425;
-  --color-bg-card: rgba(15, 23, 42, 0.75);
-  --color-bg-card-hover: rgba(20, 30, 55, 0.9);
-
-  --color-border-subtle: rgba(99, 120, 180, 0.12);
-  --color-border-card: rgba(99, 120, 180, 0.18);
-  --color-border-glow: rgba(124, 58, 237, 0.5);
-
-  --color-accent: #7c3aed;
-  --color-accent-hover: #6d28d9;
-  --color-accent-light: rgba(124, 58, 237, 0.15);
-
-  --color-text-primary: #f1f5f9;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted: #475569;
-
-  --color-col-todo: rgba(99, 102, 241, 0.08);
-  --color-col-inprogress: rgba(245, 158, 11, 0.08);
-  --color-col-review: rgba(16, 185, 129, 0.08);
-  --color-col-done: rgba(100, 116, 139, 0.06);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
+/* ─── Default CSS Variable Tokens (Dark theme defaults) ─────────────── */
+:root {
+  --bg-base:         #080d1a;
+  --bg-surface:      #0b1120;
+  --bg-card:         rgba(13,20,42,0.85);
+  --bg-card-hover:   rgba(20,30,58,0.96);
+  --bg-elevated:     rgba(10,15,35,0.98);
+  --bg-input:        rgba(15,23,42,0.7);
+  --bg-subtle:       rgba(99,120,180,0.08);
+  --bg-nav-active:   rgba(124,58,237,0.15);
+
+  --text-primary:    #f1f5f9;
+  --text-secondary:  #94a3b8;
+  --text-muted:      #64748b;
+  --text-faint:      #334155;
+
+  --border-subtle:   rgba(99,120,180,0.1);
+  --border-card:     rgba(99,120,180,0.15);
+  --border-hover:    rgba(124,58,237,0.48);
+  --border-input:    rgba(99,120,180,0.22);
+  --border-focus:    rgba(124,58,237,0.6);
+
+  --accent:          #7c3aed;
+  --accent-hover:    #6d28d9;
+  --accent-light:    rgba(124,58,237,0.15);
+  --accent-glow:     rgba(124,58,237,0.3);
+  --accent-text:     #a78bfa;
+
+  --nav-indicator:   #7c3aed;
+  --shadow-card:     0 2px 12px rgba(0,0,0,0.35);
+  --shadow-hover:    0 12px 40px rgba(0,0,0,0.55);
+  --shadow-elevated: 0 32px 80px rgba(0,0,0,0.6);
+
+  --grid-color:      rgba(99,120,180,0.03);
+  --orb1:            rgba(124,58,237,0.06);
+  --orb2:            rgba(8,145,178,0.05);
+  --orb3:            rgba(16,185,129,0.04);
+  --scrollbar:       rgba(99,120,180,0.2);
+  --progress-track:  rgba(99,120,180,0.12);
+  --online-dot:      #22c55e;
+  --gradient-btn:    linear-gradient(135deg,#7c3aed,#5b21b6);
 }
+
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body, #root {
   height: 100%;
@@ -37,126 +56,56 @@ html, body, #root {
 body {
   margin: 0;
   font-family: 'Inter', sans-serif;
-  background-color: #080d1a;
-  color: #f1f5f9;
+  background: var(--bg-base);
+  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* ─── Scrollbar ─────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 120, 180, 0.2);
+  background: var(--scrollbar);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 58, 237, 0.4);
+  background: var(--accent-glow);
 }
 
-/* ─── Glass Card ─────────────────────────────────── */
-.glass-card {
-  background: rgba(13, 20, 40, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(99, 120, 180, 0.15);
-  border-radius: 12px;
-}
-
-.glass-sidebar {
-  background: rgba(8, 13, 26, 0.92);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-right: 1px solid rgba(99, 120, 180, 0.1);
-}
-
-.glass-topbar {
-  background: rgba(8, 13, 26, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(99, 120, 180, 0.1);
-}
-
-/* ─── Glow Effects ────────────────────────────────── */
-.glow-accent {
-  box-shadow: 0 0 20px rgba(124, 58, 237, 0.25), 0 4px 24px rgba(0, 0, 0, 0.4);
-}
-.glow-card-hover {
-  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.4), 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(124, 58, 237, 0.12);
-}
-
-/* ─── Background Grid ────────────────────────────── */
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(99, 120, 180, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 120, 180, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-/* ─── Column Styles ──────────────────────────────── */
-.col-todo    { background: rgba(99, 102, 241, 0.05); border-color: rgba(99, 102, 241, 0.15); }
-.col-progress { background: rgba(245, 158, 11, 0.05); border-color: rgba(245, 158, 11, 0.15); }
-.col-review  { background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.15); }
-.col-done    { background: rgba(100, 116, 139, 0.04); border-color: rgba(100, 116, 139, 0.12); }
-
-/* ─── Select / Input ─────────────────────────────── */
+/* ─── Premium Input ──────────────────────────────── */
 .premium-input {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(99, 120, 180, 0.2);
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
   border-radius: 8px;
-  color: #f1f5f9;
+  color: var(--text-primary);
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   width: 100%;
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-family: 'Inter', sans-serif;
 }
 .premium-input:focus {
-  border-color: rgba(124, 58, 237, 0.6);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-light);
 }
-.premium-input::placeholder {
-  color: #475569;
-}
+.premium-input::placeholder { color: var(--text-muted); }
 select.premium-input option {
-  background: #0d1425;
-  color: #f1f5f9;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
 }
 
-/* ─── Modal dialog ───────────────────────────────── */
-dialog {
-  background: transparent;
-  border: none;
-  padding: 0;
-  max-width: 100vw;
-  max-height: 100vh;
-  overflow: visible;
+/* ─── Theme transition ───────────────────────────── */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
 }
-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
+/* Don't transition transforms or opacity (breaks animations) */
+[data-no-transition],
+.motion-element {
+  transition: none !important;
 }
-
-/* ─── Animations ──────────────────────────────────── */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.shimmer {
-  background: linear-gradient(90deg, transparent 25%, rgba(124, 58, 237, 0.08) 50%, transparent 75%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-/* ─── Priority Dots ──────────────────────────────── */
-.priority-high   { color: #f87171; }
-.priority-medium { color: #fbbf24; }
-.priority-low    { color: #60a5fa; }
