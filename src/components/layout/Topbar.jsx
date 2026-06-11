@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Search, Bell, Plus, UserPlus, Sliders,
-} from 'lucide-react';
+import { Search, Bell, Plus, UserPlus, X } from 'lucide-react';
 import { useTaskContext } from '../../context/TaskContext';
 import ThemePicker from '../ui/ThemePicker';
+import FilterDropdown from '../ui/FilterDropdown';
 
 export default function Topbar() {
-  const { openModal, tasks } = useTaskContext();
+  const { openModal, tasks, hasActiveFilters, clearFilters } = useTaskContext();
   const [searchFocused, setSearchFocused] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -78,20 +77,28 @@ export default function Topbar() {
       {/* Right Controls */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
 
-        {/* Filter */}
-        <motion.button
-          whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '6px',
-            padding: '7px 14px', borderRadius: '9px',
-            border: '1px solid var(--border-subtle)',
-            background: 'var(--bg-subtle)',
-            color: 'var(--text-secondary)',
-            fontSize: '0.78rem', fontWeight: 500, cursor: 'pointer',
-          }}
-        >
-          <Sliders size={13} /> Filter
-        </motion.button>
+        {/* Active filter clear chip */}
+        {hasActiveFilters && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            onClick={clearFilters}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '5px',
+              padding: '6px 12px', borderRadius: '8px',
+              border: '1px solid var(--border-hover)',
+              background: 'var(--accent-light)',
+              color: 'var(--accent-text)',
+              fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
+            }}
+          >
+            <X size={12} /> Clear Filters
+          </motion.button>
+        )}
+
+        {/* Multiselect Filter Dropdown */}
+        <FilterDropdown />
 
         {/* Theme Picker */}
         <ThemePicker />

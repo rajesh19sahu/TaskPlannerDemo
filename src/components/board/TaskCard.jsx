@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MessageSquare, ChevronDown, Calendar,
-  CheckSquare, Trash2,
+  CheckSquare, Trash2, GripVertical,
 } from 'lucide-react';
+import { useDraggable } from '@dnd-kit/core';
 import PriorityBadge from '../ui/PriorityBadge';
 import Avatar from '../ui/Avatar';
 import { useTaskContext } from '../../context/TaskContext';
@@ -17,11 +18,18 @@ const cardVariants = {
   exit: { opacity: 0, x: -20, scale: 0.95, transition: { duration: 0.22, ease: 'easeIn' } },
 };
 
-export default function TaskCard({ task }) {
+export default function TaskCard({ task, isOverlay }) {
   const { users, changeStatus, reassignTask, deleteTask, getUserById } = useTaskContext();
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const [showAssignMenu, setShowAssignMenu] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+
+  // Drag setup
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: task.id });
+
+  const dragStyle = transform
+    ? { transform: `translate3d(${transform.x}px,${transform.y}px,0)` }
+    : {};
 
   const assignee = getUserById(task.assigneeId);
   const subtaskPct = task.subtasks?.total > 0
@@ -30,39 +38,71 @@ export default function TaskCard({ task }) {
 
   return (
     <motion.div
-      variants={cardVariants}
-      initial="hidden" animate="visible" exit="exit"
-      layout layoutId={task.id}
+      ref={isOverlay ? undefined : setNodeRef}
+      variants={isOverlay ? undefined : cardVariants}
+      initial={isOverlay ? undefined : 'hidden'}
+      animate={isOverlay ? undefined : 'visible'}
+      exit={isOverlay ? undefined : 'exit'}
+      layout={!isDragging}
+      layoutId={isOverlay ? undefined : task.id}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      whileHover={{ y: -3 }}
+      whileHover={isDragging ? undefined : { y: -3 }}
       style={{
+        ...dragStyle,
         position: 'relative',
         background: isHovered ? 'var(--bg-card-hover)' : 'var(--bg-card)',
         border: isHovered ? '1px solid var(--border-hover)' : '1px solid var(--border-card)',
         borderRadius: '14px',
         padding: '16px',
-        cursor: 'default',
-        boxShadow: isHovered ? 'var(--shadow-hover), 0 0 20px var(--accent-light)' : 'var(--shadow-card)',
+        cursor: isDragging ? 'grabbing' : 'default',
+        boxShadow: isDragging
+          ? '0 20px 60px rgba(0,0,0,0.45), 0 0 30px var(--accent-light)'
+          : isHovered
+            ? 'var(--shadow-hover), 0 0 20px var(--accent-light)'
+            : 'var(--shadow-card)',
         backdropFilter: 'blur(12px)',
+        opacity: isDragging && !isOverlay ? 0.35 : 1,
+        zIndex: isDragging ? 999 : 'auto',
       }}
     >
-      {/* Top Row: Priority + Delete */}
+      {/* Top Row: Priority + Drag Handle + Delete */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
         <PriorityBadge priority={task.priority} />
-        <AnimatePresence>
-          {isHovered && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-              onClick={() => deleteTask(task.id)}
-              style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#f87171')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
-            >
-              <Trash2 size={13} />
-            </motion.button>
-          )}
-        </AnimatePresence>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          {/* Drag Handle — visible on hover */}
+          <AnimatePresence>
+            {(isHovered || isDragging) && !isOverlay && (
+              <motion.div
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                {...listeners} {...attributes}
+                style={{
+                  cursor: isDragging ? 'grabbing' : 'grab',
+                  color: 'var(--text-muted)', padding: '2px 4px', borderRadius: '5px',
+                  display: 'flex', alignItems: 'center',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.color = 'var(--accent-text)')}
+                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
+                title="Drag to move"
+              >
+                <GripVertical size={14} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <AnimatePresence>
+            {isHovered && !isDragging && (
+              <motion.button
+                initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
+                onClick={() => deleteTask(task.id)}
+                style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#f87171')}
+                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
+              >
+                <Trash2 size={13} />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
       {/* Title */}
